@@ -1,0 +1,62 @@
+# agent-routing.yaml
+# 按不同用户/群聊匹配不同的 agent 后端配置
+#
+# 匹配优先级：群聊 > 用户 > default
+# 群里发言：先匹配 rooms.<群名>，再匹配 users.<发送者备注>，最后 fallback 到 default
+# 私聊发言：匹配 users.<发送者备注>，最后 fallback 到 default
+#
+# 修改后重启 wechat-bot 即生效，无需重新构建。
+#
+# backend 字段决定使用哪个 agent 后端（openclaw / hermes）
+# 启动时不需要再传 --agent 参数，由 routing 自动选择
+# 如果配置里没写 backend，会使用启动时 --agent 指定的值作为 fallback
+
+default:
+  backend: openclaw          # 全局默认后端
+  openclaw:
+    agent: wechat-bot-0
+    session: main
+    timeout: 600
+  hermes:
+    skill: bid-spider-agent
+    tools: file,web,skills,memory,todo,clarify
+    max_turns: 3
+    timeout: 90
+
+rooms:
+  # 群聊路由规则
+  # 群名必须与 ROOM_WHITELIST 中的名称完全一致
+  "多多说不要不要":
+    backend: openclaw
+    openclaw:
+      agent: wechat-bot-0
+      session: family_chat
+      timeout: 600
+  "AI Team":
+    backend: openclaw
+    openclaw:
+      agent: main
+      session: AI_Team
+      timeout: 600
+  "CTRL Controls SHITMEN":
+    backend: openclaw
+    openclaw:
+      agent: wechat-bot-1
+      session: friend_chat
+      timeout: 600
+  "投标信息":
+    backend: openclaw
+    openclaw:
+      agent: wechat-bot-0
+      session: bid_spider
+      timeout: 600
+
+users:
+  # 私聊路由规则
+  # 用户名必须与 ALIAS_WHITELIST 中的备注名或微信名完全一致
+  "啊嘞":
+    backend: openclaw
+    openclaw:
+      agent: main
+      session: main
+      timeout: 600
