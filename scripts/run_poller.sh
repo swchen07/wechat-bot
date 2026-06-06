@@ -4,8 +4,8 @@
 #
 # 无限循环调用 poll_messages.sh，类似 scripts/spider/run.sh 模式。
 # 用法:
-#   ./scripts/wechat/run_poller.sh
-#   POLL_INTERVAL_SECONDS=30 ./scripts/wechat/run_poller.sh
+#   ./packages/wechat-bot/scripts/run_poller.sh
+#   POLL_INTERVAL_SECONDS=30 ./packages/wechat-bot/scripts/run_poller.sh
 # ============================================================
 
 set -uo pipefail
@@ -13,7 +13,13 @@ set -uo pipefail
 exec </dev/null
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -L)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../" && pwd -L)"
+
+# 支持外部传入 BIDSPIDER_ROOT，否则自动检测
+if [[ -n "${BIDSPIDER_ROOT:-}" ]]; then
+  PROJECT_DIR="$BIDSPIDER_ROOT"
+else
+  PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd -L)"
+fi
 POLL_SCRIPT="${SCRIPT_DIR}/poll_messages.sh"
 INTERVAL_SECONDS="${POLL_INTERVAL_SECONDS:-60}"
 

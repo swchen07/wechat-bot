@@ -23,7 +23,13 @@ set -euo pipefail
 
 # ---- 路径解析 ----
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -L)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../" && pwd -L)"
+
+# 支持外部传入 BIDSPIDER_ROOT，否则自动检测
+if [[ -n "${BIDSPIDER_ROOT:-}" ]]; then
+  PROJECT_DIR="$BIDSPIDER_ROOT"
+else
+  PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd -L)"
+fi
 PENDING_DIR="${PROJECT_DIR}/output/messages/pending"
 SENT_DIR="${PROJECT_DIR}/output/messages/sent"
 FAILED_DIR="${PROJECT_DIR}/output/messages/failed"

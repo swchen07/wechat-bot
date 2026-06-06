@@ -9,7 +9,13 @@
 set -uo pipefail
 
 SCRIPT_DIR="${0:A:h}"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../" && pwd -L)"
+
+# 支持外部传入 BIDSPIDER_ROOT，否则自动检测
+if [[ -n "${BIDSPIDER_ROOT:-}" ]]; then
+  PROJECT_DIR="$BIDSPIDER_ROOT"
+else
+  PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd -L)"
+fi
 LOG_DIR="${1:-$PROJECT_DIR/output/logs/cron}"
 LOG_PREFIX="${RUN_LOG_PREFIX:-poller}"
 NOHUP_BIN="/usr/bin/nohup"

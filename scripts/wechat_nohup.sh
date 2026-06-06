@@ -2,14 +2,30 @@
 set -uo pipefail
 
 SCRIPT_DIR="${0:A:h}"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../" && pwd -L)"
+
+# 支持外部传入 PACKAGE_ROOT，否则自动检测
+if [[ -n "${PACKAGE_ROOT:-}" ]]; then
+  PACKAGE_DIR="$PACKAGE_ROOT"
+elif [[ -f "$SCRIPT_DIR/../package.json" ]]; then
+  PACKAGE_DIR="$(cd "$SCRIPT_DIR/.." && pwd -L)"
+else
+  PACKAGE_DIR="$(cd "$SCRIPT_DIR/../../../" && pwd -L)"
+fi
+
+# 支持外部传入 BIDSPIDER_ROOT（共享 output 等），否则自动检测
+if [[ -n "${BIDSPIDER_ROOT:-}" ]]; then
+  PROJECT_DIR="$BIDSPIDER_ROOT"
+else
+  PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd -L)"
+fi
+
 OUTPUT_DIR="${PROJECT_DIR}/output"
-LOG_DIR="$OUTPUT_DIR/logs/wechat-bot"
+LOG_DIR="${OUTPUT_DIR}/logs/wechat-bot"
 LOG_PREFIX="${WECHAT_LOG_PREFIX:-wechat-bot}"
 NOHUP_BIN="/usr/bin/nohup"
 PUSH_PORT="${WECHAT_PUSH_PORT:-3001}"
 REPLY_SERVICE="${WECHAT_REPLY_SERVICE:-deepseek}"
-BOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd -L)"
+BOT_DIR="$PACKAGE_DIR"
 
 if [[ $# -gt 0 && "$1" != -* ]]; then
   LOG_DIR="$1"
