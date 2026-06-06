@@ -26,7 +26,7 @@ export function getMemBaseDir() {
 function conversationPath({ roomName, alias }) {
   const base = getMemBaseDir()
   const contact = roomName || alias || 'unknown'
-  return path.join(base, dateFolder(), safeName(contact))
+  return path.join(base, safeName(contact), dateFolder())
 }
 
 export function getMessageStorePath(options = {}) {
@@ -90,19 +90,21 @@ export function loadWechatMessages(options = {}) {
   if (!fs.existsSync(base)) return []
 
   const all = []
-  const dateDirs = fs.readdirSync(base).filter((name) => {
+  // new structure: base/群名/日期/messages.jsonl
+  const contactDirs = fs.readdirSync(base).filter((name) => {
     const full = path.join(base, name)
-    return fs.statSync(full).isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(name)
+    return fs.statSync(full).isDirectory() && name !== 'files'
   })
 
-  for (const dd of dateDirs.sort()) {
-    const dp = path.join(base, dd)
-    const contacts = fs.readdirSync(dp).filter((name) => {
-      return fs.statSync(path.join(dp, name)).isDirectory() && name !== 'files'
+  for (const cd of contactDirs.sort()) {
+    const cp = path.join(base, cd)
+    const dateDirs = fs.readdirSync(cp).filter((name) => {
+      const full = path.join(cp, name)
+      return fs.statSync(full).isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(name)
     })
 
-    for (const contact of contacts) {
-      const jl = path.join(dp, contact, 'messages.jsonl')
+    for (const dd of dateDirs.sort()) {
+      const jl = path.join(cp, dd, 'messages.jsonl')
       if (!fs.existsSync(jl)) continue
 
       const lines = fs.readFileSync(jl, 'utf8').split('\n').filter(Boolean)
